@@ -1,66 +1,69 @@
 # Dosy
 
-App em Flutter para controle de medicamentos, baseado no MedAlert.
+Aplicativo Flutter de controle de medicamentos para **idosos e cuidadores**, baseado no MedAlert.
+Projeto da disciplina **Programação para Dispositivos Móveis — UniBTA**.
+
+**Integrantes:** Debora Nogueira Marques Teixeira Aguiar · André Luis De Sousa Santos · Kayky Almeida de Souza · Rafael Reis Alves · Thainá Almeida Lopes
+
+📄 **Entrega (design de armazenamento + diagramas UML):** [ENTREGA_ARMAZENAMENTO.md](ENTREGA_ARMAZENAMENTO.md)
+
+## Funcionalidades
+
+- Cadastro de remédios com dose, horários automáticos (1x a 4x ao dia ou personalizados) e estoque
+- Doses do dia: tomada, com atraso ou não tomada — o estoque diminui sozinho
+- Calendário compacto com legenda de cores e seletor de mês/ano
+- Assistente de bulas com IA (balão flutuante), respostas curtas e diretas
+- Cuidadores, troca de senha e acessibilidade: 3 tamanhos de letra e 3 temas (escuro, claro, alto contraste)
+- Layout para celular e computador
+
+## Arquitetura (Diagrama de Integração)
+
+| Camada | Onde está |
+|---|---|
+| 1. Interface e UI | `lib/screens/`, `lib/widgets/`, `lib/models/` |
+| 2. Persistência local | `lib/services/storage_service.dart` + `storage_engine.dart` (SharedPreferences) |
+| 3. Rede e API HTTP | `lib/services/api/` — `ApiService`, payloads e `ChatResponseParser` |
+| 4. API externa | Groq (formato OpenAI, grátis), Google Gemini (grátis) e Claude (opcional) |
+
+Detalhes e diagramas UML em [ENTREGA_ARMAZENAMENTO.md](ENTREGA_ARMAZENAMENTO.md).
 
 ## Como rodar
 
-No terminal, dentro desta pasta:
+No terminal, dentro da pasta do projeto:
 
 ```
-.odar.bat
+.\rodar.bat
 ```
 
-Na primeira vez ele pede a chave **grátis** do Groq (crie em https://console.groq.com/keys) e salva em `env.json`, que não vai para o GitHub. Depois abre o app no Chrome.
+Na primeira vez ele pede a chave **grátis** do Groq (crie em https://console.groq.com/keys) e salva em `env.json` — esse arquivo está no `.gitignore` e **não vai para o GitHub**. Depois abre o app no Chrome já com dados de exemplo.
 
-- Sem chave: a IA funciona em **modo offline** (horários, estoque, emergências e as bulas mais comuns).
-- Opcional (pago): coloque também `ANTHROPIC_API_KEY` no `env.json` para usar o Claude.
+- Conta de teste: `teste@dosy.com` / `teste123`
+- Sem chave: a IA funciona em modo offline (horários, estoque, emergências e bulas mais comuns)
+- Opcional: `GEMINI_API_KEY` e `ANTHROPIC_API_KEY` no `env.json` (veja `env.example.json`)
 
-Testes: `flutter test` (e `flutter test test/groq_test.dart --dart-define=GROQ_API_KEY=teste` para a parte do Groq, com respostas simuladas).
+## Testes
+
+```
+flutter test
+```
+
+46 testes: validações, agenda, armazenamento (camada 2), integração com as APIs com respostas simuladas (camadas 3 e 4) e todas as telas nas 9 combinações de tema e tamanho de letra.
 
 ## Estrutura
 
 ```
 lib/
-  main.dart                 → tema, sessão e barra de navegação
-  core/
-    app_theme.dart          → cores e tema (AppColors)
-    validators.dart         → limites (Limits), validações e filtros de digitação
-    date_helpers.dart       → datas e horários (sempre 24h)
-    dose_schedule.dart      → regras da agenda: tomado, atraso, esquecido
-    app_settings.dart       → letra grande
-  models/app_models.dart    → Usuário, Medicamento, Registro de dose, Cuidador, Chat
+  main.dart               tema, sessão, navegação e balão da IA
+  core/                   tema, validações (Limits), datas, regras da agenda, acessibilidade
+  models/app_models.dart  Usuário, Medicamento, Registro de dose, Cuidador, ChatMessage
   services/
-    database_service.dart   → salva tudo no aparelho
-    auth_service.dart       → login, cadastro e troca de senha (com hash)
-    ai_service.dart         → assistente de bulas
-  screens/                  → uma tela (ou grupo de telas) por arquivo
-  widgets/                  → componentes reaproveitados
-test/widget_test.dart       → 17 testes
+    storage_service.dart  camada 2 — lê e grava no aparelho
+    storage_engine.dart   camada 2 — motor (SharedPreferences), trocável
+    api/                  camada 3 — ApiService, configuração e JSON Parser
+    ai_service.dart       regras do assistente (emergência, dados do app, offline)
+    auth_service.dart     login, cadastro e senha com hash
+  screens/                telas
+  widgets/                componentes reaproveitados
+docs/                     diagramas UML (SVG)
+test/                     testes automáticos
 ```
-
-## Travas de digitação
-
-| Campo | Regra |
-|---|---|
-| Nome | 3 a 50 letras, só letras e espaços |
-| E-mail | formato válido, até 80 caracteres, sem espaços |
-| Senha | 6 a 20 caracteres, pelo menos 1 letra e 1 número, sem espaços |
-| Remédio | 2 a 40 caracteres, não pode repetir nome já cadastrado |
-| Dose | só números (até 2 casas decimais), maior que 0 e até 5000 |
-| Estoque | só números inteiros, até 999 |
-| Instruções | até 120 caracteres |
-| Horários personalizados | até 6 por remédio, sem horário repetido |
-| Telefone | máscara (11) 91234-5678, 10 ou 11 dígitos |
-| Pergunta para a IA | 3 a 300 caracteres |
-| Limites gerais | 30 remédios, 5 cuidadores, 60 mensagens salvas no chat |
-
-Todos os limites ficam em `lib/core/validators.dart` (classe `Limits`).
-
-## Como a IA decide a resposta
-
-1. **Emergência** (ex: "tomou demais", "intoxicação") → mostra SAMU 192 e Disque-Intoxicação na hora.
-2. **Dados do app** ("o que falta hoje?", "próxima dose", "estoque", "que horas tomo X?") → resposta calculada na hora, sem internet.
-3. **Bula** → Llama pelo Groq (grátis) ou Claude (se tiver chave) com regras: 1ª linha é a resposta direta, no máximo 4 tópicos e 80 palavras, sem cumprimentos.
-4. **Sem internet/chave** → resumo offline que responde só a parte pedida (para que serve / como tomar / efeitos / álcool).
-
-Depois de cada resposta, o app sugere as próximas perguntas sozinho.
