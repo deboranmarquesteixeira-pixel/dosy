@@ -199,7 +199,7 @@ Implementado em `lib/screens/ai_screen.dart` (método `_send`), com cada passo c
 
 ![Figura 3 — Fluxo do chat (diagrama de sequência UML)](docs/diagrama_sequencia.svg)
 
-*Figura 3 — Diagrama de sequência UML dos 7 passos. Seta cheia = chamada; seta tracejada = retorno; retângulos cinza = ativação.*
+*Figura 3 — Diagrama de sequência UML dos 7 passos. Seta cheia = chamada; seta tracejada = retorno; retângulos estreitos sobre as linhas = ativação.*
 
 | # | Origem → Destino | No Dosy |
 |---|---|---|
