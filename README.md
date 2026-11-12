@@ -3,7 +3,7 @@
 Aplicativo Flutter de controle de medicamentos para **idosos e cuidadores**, baseado no MedAlert.
 Projeto da disciplina **Programação para Dispositivos Móveis — UniBTA**.
 
-**Integrantes:** Debora Nogueira Marques Teixeira Aguiar · André Luis De Sousa Santos · Kayky Almeida de Souza · Rafael Reis Alves · Thainá Almeida Lopes
+**Integrantes:** Debora Nogueira Marques Teixeira Aguiar · Kayky Almeida de Souza · Thainá Almeida Lopes
 
 📄 **Entrega (design de armazenamento + diagramas UML):** [ENTREGA_ARMAZENAMENTO.md](ENTREGA_ARMAZENAMENTO.md)
 
