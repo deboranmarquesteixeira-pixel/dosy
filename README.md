@@ -5,7 +5,9 @@ Projeto da disciplina **Programação para Dispositivos Móveis — UniBTA**.
 
 **Integrantes:** Debora Nogueira Marques Teixeira Aguiar · Kayky Almeida de Souza · Thainá Almeida Lopes
 
-📄 **Entrega (design de armazenamento + diagramas UML):** [ENTREGA_ARMAZENAMENTO.md](ENTREGA_ARMAZENAMENTO.md)
+**Entrega 1 completa (telas, arquitetura, armazenamento, diagramas UML, código e testes):** [ENTREGA_1.md](ENTREGA_1.md)
+
+**Design de armazenamento (detalhado):** [ENTREGA_ARMAZENAMENTO.md](ENTREGA_ARMAZENAMENTO.md)
 
 ## Funcionalidades
 

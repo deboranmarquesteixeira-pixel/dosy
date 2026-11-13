@@ -6,9 +6,7 @@
 
 **Integrantes do grupo:**
 - Debora Nogueira Marques Teixeira Aguiar
-- André Luis De Sousa Santos
 - Kayky Almeida de Souza
-- Rafael Reis Alves
 - Thainá Almeida Lopes
 
 **Data:** 12/11/2026
@@ -56,7 +54,7 @@ O Dosy guarda tudo **no próprio aparelho**, em pares **chave → valor**, usand
 
 **Por que SharedPreferences e não Hive ou SQLite?**
 
-| Critério | SharedPreferences ✅ | Hive | SQLite (sqflite) |
+| Critério | SharedPreferences (escolhido) | Hive | SQLite (sqflite) |
 |---|---|---|---|
 | Tamanho dos dados do Dosy | Pequeno: dezenas de remédios e alguns meses de histórico | Bom para médio/grande | Bom para grande |
 | Funciona no Android, iOS **e Web/Chrome** | Sim | Sim | Não funciona na Web sem adaptação |
