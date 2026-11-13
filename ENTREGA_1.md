@@ -34,7 +34,7 @@
 
 ## 1. O que é o Dosy
 
-O **Dosy** é um aplicativo Flutter para controle de medicamentos, pensado para **idosos e cuidadores**. Ele foi baseado no MedAlert e resolve um problema comum: esquecer de tomar um remédio, tomar fora do horário ou não saber se ainda há estoque.
+O **Dosy** é um aplicativo Flutter para controle de medicamentos, pensado para **idosos e cuidadores**. Ele resolve um problema comum: esquecer de tomar um remédio, tomar fora do horário ou não saber se ainda há estoque.
 
 Com o Dosy é possível:
 

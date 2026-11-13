@@ -114,7 +114,7 @@ class AppColors {
   static Color get textPrimary => _p.textPrimary;
   static Color get textSecondary => _p.textSecondary;
 
-  // Cores de status (mesma lógica do MedAlert)
+  // Cores de status
   static Color get taken => _p.taken;
   static Color get late => _p.late;
   static Color get missed => _p.missed;

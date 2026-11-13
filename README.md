@@ -1,6 +1,6 @@
 # Dosy
 
-Aplicativo Flutter de controle de medicamentos para **idosos e cuidadores**, baseado no MedAlert.
+Aplicativo Flutter de controle de medicamentos para **idosos e cuidadores**.
 Projeto da disciplina **Programação para Dispositivos Móveis — UniBTA**.
 
 **Integrantes:** Debora Nogueira Marques Teixeira Aguiar · Kayky Almeida de Souza · Thainá Almeida Lopes
