@@ -90,9 +90,9 @@ O projeto segue o **Diagrama de Integração** visto em aula. As etapas 2, 3 e 4
 | Camada do diagrama | Arquivo(s) no projeto | Responsabilidade |
 |---|---|---|
 | 1. Interface e UI | `lib/screens/*`, `lib/widgets/*`, `lib/models/app_models.dart` | Telas, balões do chat, modelos com POO e *null safety* |
-| **2. Persistência local** | `lib/services/storage_service.dart`, `lib/services/storage_engine.dart` | Ler e gravar dados no aparelho |
-| **3. Rede e API HTTP** | `lib/services/api/api_service.dart`, `api_config.dart`, `chat_response_parser.dart` | Montar o HTTP POST, enviar, tratar erros e converter o JSON em `ChatMessage` |
-| **4. API externa** | (nuvem) | Groq (formato OpenAI), Google Gemini e Claude (opcional) |
+| 2. Persistência local | `lib/services/storage_service.dart`, `lib/services/storage_engine.dart` | Ler e gravar dados no aparelho |
+| 3. Rede e API HTTP | `lib/services/api/api_service.dart`, `api_config.dart`, `chat_response_parser.dart` | Montar o HTTP POST, enviar, tratar erros e converter o JSON em `ChatMessage` |
+| 4. API externa | (nuvem) | Groq (formato OpenAI), Google Gemini e Claude (opcional) |
 
 O `AiService` (`lib/services/ai_service.dart`) fica **entre** a tela e a camada 3. Ele decide **o que** perguntar e quando a internet nem é necessária: emergências, perguntas sobre os próprios horários e o modo offline. Já o `ApiService` sabe **como** conversar com a internet.
 
@@ -109,7 +109,7 @@ O Dosy guarda tudo **no próprio aparelho**, em pares **chave → valor**, usand
 | Critério | SharedPreferences (escolhido) | Hive | SQLite (sqflite) |
 |---|---|---|---|
 | Tamanho dos dados do Dosy | Pequeno: dezenas de remédios e alguns meses de histórico | Bom para médio/grande | Bom para grande |
-| Funciona no Android, iOS **e Web/Chrome** | Sim | Sim | Não funciona na Web sem adaptação |
+| Funciona no Android, iOS e Web/Chrome | Sim | Sim | Não funciona na Web sem adaptação |
 | Precisa gerar código ou criar tabelas | Não | Precisa de *adapters* | Precisa criar tabelas (SQL) |
 | Consultas complexas (filtros, junções) | Não são necessárias: os filtros são feitos em Dart | Limitado | Sim |
 | Curva de aprendizado | Baixa | Média | Média/alta |
@@ -197,10 +197,10 @@ Todos os modelos têm `toMap()` e `fromMap()` (ida e volta para JSON) e usam **n
 | Operação | O que faz |
 |---|---|
 | `upsertMedication(med)` | Cadastra um remédio novo ou atualiza um existente (mesmo `id`). Bloqueia acima de 30 remédios |
-| `deleteMedication(id)` | Remove o remédio. O **histórico continua** no calendário |
-| `recordDose(...)` | Grava ou substitui o registro daquela dose **e atualiza o estoque** |
+| `deleteMedication(id)` | Remove o remédio. O histórico continua no calendário |
+| `recordDose(...)` | Grava ou substitui o registro daquela dose e atualiza o estoque |
 | `undoDose(...)` | Desfaz o registro e devolve a unidade ao estoque |
-| `appendChatMessage(msg)` | Acrescenta **uma** mensagem ao histórico do chat (passos 2 e 7 do diagrama) |
+| `appendChatMessage(msg)` | Acrescenta uma mensagem ao histórico do chat (passos 2 e 7 do diagrama) |
 | `loadDemoData()` | Preenche exemplos com todos os status do calendário (para testes e apresentação) |
 
 ### 4.6 Regras, limites e segurança
@@ -234,7 +234,7 @@ O fluxo está implementado em `lib/screens/ai_screen.dart` (método `_send`), co
 | # | Origem → Destino | No Dosy |
 |---|---|---|
 | 1 | Usuário → ChatScreen | Campo de texto com limite de 300 caracteres e botão enviar |
-| 2 | ChatScreen → StorageService | `appendChatMessage(pergunta)` **antes** de chamar a IA |
+| 2 | ChatScreen → StorageService | `appendChatMessage(pergunta)` antes de chamar a IA |
 | 3 | ChatScreen → ApiService | Indicador "Digitando..." e chamada assíncrona |
 | 4 | ApiService → Nuvem | `POST` com `Content-Type: application/json` e a chave no cabeçalho |
 | 5 | Nuvem → ApiService | Trata 200 OK, 401 (chave errada), 429 (limite grátis) e falta de internet |

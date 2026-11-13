@@ -31,16 +31,16 @@ Este documento descreve em detalhe o **design de armazenamento** escolhido (item
 
 ## 2. Arquitetura por camadas (Diagrama de Integração)
 
-![Figura 1 — Arquitetura em camadas (diagrama de componentes UML)](docs/diagrama_camadas.svg)
+![Figura 1: Arquitetura em camadas (diagrama de componentes UML)](docs/diagrama_camadas.svg)
 
-*Figura 1 — Arquitetura em camadas do Dosy (diagrama de componentes UML). Setas tracejadas = dependência («usa»); seta cheia = requisição HTTP.*
+*Figura 1: Arquitetura em camadas do Dosy (diagrama de componentes UML). Setas tracejadas = dependência («usa»); seta cheia = requisição HTTP.*
 
 | Camada do diagrama | Arquivo(s) no projeto | Responsabilidade |
 |---|---|---|
 | 1. Interface e UI | `lib/screens/ai_screen.dart`, `lib/widgets/*`, `lib/models/app_models.dart` | Telas, balões do chat, modelos com POO e *null safety* |
-| **2. Persistência local** | `lib/services/storage_service.dart`, `lib/services/storage_engine.dart` | Ler e gravar dados no aparelho |
-| **3. Rede e API HTTP** | `lib/services/api/api_service.dart`, `api_config.dart`, `chat_response_parser.dart` | Montar o HTTP POST, enviar, tratar erros e converter o JSON em `ChatMessage` |
-| **4. API externa** | (nuvem) | Groq (formato OpenAI), Google Gemini e Claude (opcional) |
+| 2. Persistência local | `lib/services/storage_service.dart`, `lib/services/storage_engine.dart` | Ler e gravar dados no aparelho |
+| 3. Rede e API HTTP | `lib/services/api/api_service.dart`, `api_config.dart`, `chat_response_parser.dart` | Montar o HTTP POST, enviar, tratar erros e converter o JSON em `ChatMessage` |
+| 4. API externa | (nuvem) | Groq (formato OpenAI), Google Gemini e Claude (opcional) |
 
 O `AiService` (`lib/services/ai_service.dart`) fica **entre** a tela e a camada 3. Ele decide **o que** perguntar e quando nem precisa de internet: emergência, perguntas sobre os próprios horários e o modo offline. Já o `ApiService` sabe **como** falar com a internet.
 
@@ -57,7 +57,7 @@ O Dosy guarda tudo **no próprio aparelho**, em pares **chave → valor**, usand
 | Critério | SharedPreferences (escolhido) | Hive | SQLite (sqflite) |
 |---|---|---|---|
 | Tamanho dos dados do Dosy | Pequeno: dezenas de remédios e alguns meses de histórico | Bom para médio/grande | Bom para grande |
-| Funciona no Android, iOS **e Web/Chrome** | Sim | Sim | Não funciona na Web sem adaptação |
+| Funciona no Android, iOS e Web/Chrome | Sim | Sim | Não funciona na Web sem adaptação |
 | Precisa gerar código ou criar tabelas | Não | Precisa de *adapters* | Precisa criar tabelas (SQL) |
 | Consultas complexas (filtros, junções) | Não precisa no Dosy: os filtros são feitos em Dart | Limitado | Sim |
 | Curva de aprendizado | Baixa | Média | Média/alta |
@@ -66,9 +66,9 @@ O Dosy guarda tudo **no próprio aparelho**, em pares **chave → valor**, usand
 
 ### 3.2 Padrão de projeto: serviço + motor trocável
 
-![Figura 2 — Classes da camada de armazenamento (diagrama de classes UML)](docs/diagrama_classes_armazenamento.svg)
+![Figura 2: Classes da camada de armazenamento (diagrama de classes UML)](docs/diagrama_classes_armazenamento.svg)
 
-*Figura 2 — Diagrama de classes UML da camada de armazenamento. Triângulo vazado tracejado = realização (implementa a interface).*
+*Figura 2: Diagrama de classes UML da camada de armazenamento. Triângulo vazado tracejado = realização (implementa a interface).*
 
 - **`StorageEngine`** é um contrato: as operações básicas de ler, gravar e apagar uma chave.
 - **`SharedPreferencesEngine`** é a implementação usada no app.
@@ -152,13 +152,12 @@ Todos os modelos têm `toMap()` e `fromMap()` (ida e volta para JSON) e usam **n
 
 | Operação | O que faz |
 |---|---|
-| `upsertMedication(med)` | Cadastra um remédio novo ou atualiza um existente (mesmo `id`). Bloqueia acima de 30 remédios. |
-| `deleteMedication(id)` | Remove o remédio. O **histórico continua** no calendário. |
-| `recordDose(...)` | Grava ou substitui o registro daquela dose **e atualiza o estoque**: tirou 1 ao tomar e devolve 1 se mudar para "não tomada". |
-| `undoDose(...)` | Desfaz o registro e devolve a unidade ao estoque. |
-| `appendChatMessage(msg)` | Acrescenta **uma** mensagem ao histórico do chat (passos 2 e 7 do diagrama). |
-| `loadDemoData()` | Preenche exemplos com todos os status do calendário (para testes e apresentação). |
-
+| `upsertMedication(med)` | Cadastra um remédio novo ou atualiza um existente (mesmo `id`). Bloqueia acima de 30 remédios |
+| `deleteMedication(id)` | Remove o remédio. O histórico continua no calendário |
+| `recordDose(...)` | Grava ou substitui o registro daquela dose e atualiza o estoque: tirou 1 ao tomar e devolve 1 se mudar para "não tomada" |
+| `undoDose(...)` | Desfaz o registro e devolve a unidade ao estoque |
+| `appendChatMessage(msg)` | Acrescenta uma mensagem ao histórico do chat (passos 2 e 7 do diagrama) |
+| `loadDemoData()` | Preenche exemplos com todos os status do calendário (para testes e apresentação) |
 ### 3.6 Regras, limites e robustez
 
 - **Histórico de doses:** guarda só os **últimos 180 dias**, para o app não ficar pesado.
@@ -195,14 +194,14 @@ O app lê dados gravados pela **primeira versão** do Dosy sem perdê-los:
 
 Implementado em `lib/screens/ai_screen.dart` (método `_send`), com cada passo comentado no código:
 
-![Figura 3 — Fluxo do chat (diagrama de sequência UML)](docs/diagrama_sequencia.svg)
+![Figura 3: Fluxo do chat (diagrama de sequência UML)](docs/diagrama_sequencia.svg)
 
-*Figura 3 — Diagrama de sequência UML dos 7 passos. Seta cheia = chamada; seta tracejada = retorno; retângulos estreitos sobre as linhas = ativação.*
+*Figura 3: Diagrama de sequência UML dos 7 passos. Seta cheia = chamada; seta tracejada = retorno; retângulos estreitos sobre as linhas = ativação.*
 
 | # | Origem → Destino | No Dosy |
 |---|---|---|
 | 1 | Usuário → ChatScreen | Campo de texto com limite de 300 caracteres e botão enviar |
-| 2 | ChatScreen → StorageService | `appendChatMessage(pergunta)` **antes** de chamar a IA |
+| 2 | ChatScreen → StorageService | `appendChatMessage(pergunta)` antes de chamar a IA |
 | 3 | ChatScreen → ApiService | Indicador "Digitando..." e chamada assíncrona |
 | 4 | ApiService → Nuvem | `POST` com `Content-Type: application/json` e a chave no cabeçalho (`Authorization: Bearer …` na Groq/OpenAI e `x-goog-api-key` no Gemini) |
 | 5 | Nuvem → ApiService | Trata 200 OK, 401 (chave errada), 429 (limite grátis) e falta de internet |
