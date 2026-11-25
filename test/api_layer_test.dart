@@ -249,4 +249,72 @@ void main() {
       expect(reply.text, endsWith('_${AiService.disclaimer}_'));
     });
   });
+
+  group('Modo Contingência (IA local - arquitetura híbrida)', () {
+    test('payload do Ollama leva o prompt de sistema e a conversa', () {
+      final body = ApiService.localPayload('Regras do Dosy', [
+        {'role': 'user', 'content': 'Oi'},
+        {'role': 'assistant', 'content': 'Olá!'},
+        {'role': 'user', 'content': 'E a Losartana?'},
+      ]);
+      expect(body['stream'], false);
+      expect(body['model'], ApiEndpoints.localModel);
+      final msgs = body['messages'] as List;
+      expect(msgs.first['role'], 'system');
+      expect(msgs.length, 4); // multi-turno: o contexto vai junto
+    });
+
+    test('lê o formato de resposta do Ollama', () {
+      final text = ChatResponseParser.extractText(AiProvider.local, {
+        'message': {'role': 'assistant', 'content': 'Serve para pressão alta.'},
+      });
+      expect(text, 'Serve para pressão alta.');
+    });
+
+    test(
+      'com contingência ligada, vai para a IA local e NÃO para a nuvem',
+      () async {
+        final urls = <String>[];
+        final client = MockClient((req) async {
+          urls.add(req.url.toString());
+          return jsonResponse({
+            'message': {'content': '**Controla a pressão alta.**'},
+          });
+        });
+        final reply =
+            await AiService(
+              client: client,
+              keys: const ApiKeys(groq: 'g'),
+            ).ask(
+              question: 'Para que serve a Hidroclorotiazida?',
+              medications: const [],
+              todaySlots: const [],
+              recentMessages: const [],
+              contingencia: true,
+            );
+        expect(reply.source, AiSource.local);
+        expect(urls.single, ApiEndpoints.localChat);
+        expect(reply.text, contains('IA local'));
+      },
+    );
+
+    test('IA local desligada: cai na resposta simulada (offline)', () async {
+      final client = MockClient(
+        (_) async => throw http.ClientException('Connection refused'),
+      );
+      final reply =
+          await AiService(
+            client: client,
+            keys: const ApiKeys(groq: 'g'),
+          ).ask(
+            question: 'Para que serve a Losartana?',
+            medications: const [],
+            todaySlots: const [],
+            recentMessages: const [],
+            contingencia: true,
+          );
+      expect(reply.source, AiSource.offline);
+      expect(reply.text, contains('resposta simulada'));
+    });
+  });
 }

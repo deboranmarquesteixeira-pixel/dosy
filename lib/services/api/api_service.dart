@@ -76,6 +76,7 @@ class ApiService {
           messages,
         ),
         AiProvider.gemini => await _sendGemini(systemPrompt, messages),
+        AiProvider.local => await _sendLocal(systemPrompt, messages),
       };
       if (result.ok) return result;
       lastFailure = result.failure ?? lastFailure;
@@ -253,6 +254,53 @@ class ApiService {
     }
     return ApiResult.failed(failure);
   }
+
+  // ---------------------------------------------------------------------------
+  // Modo Contingência: IA local (arquitetura híbrida Nuvem + IA Local)
+  // ---------------------------------------------------------------------------
+
+  /// Tempo máximo para a IA local responder antes de cair na resposta simulada.
+  static const Duration localTimeout = Duration(seconds: 20);
+
+  /// Envia a MESMA conversa (multi-turno) para a IA local, sem chave e sem nuvem.
+  /// A tela (ChatScreen) e o armazenamento (StorageService) não mudam:
+  /// só o destino do HTTP POST é trocado aqui dentro.
+  Future<ApiResult> sendLocal({
+    required String systemPrompt,
+    required List<ChatMessage> conversation,
+  }) => _sendLocal(systemPrompt, buildConversation(conversation));
+
+  Future<ApiResult> _sendLocal(
+    String system,
+    List<Map<String, String>> messages,
+  ) async {
+    http.Response? response;
+    try {
+      response = await _client
+          .post(
+            Uri.parse(ApiEndpoints.localChat),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode(localPayload(system, messages)),
+          )
+          .timeout(localTimeout);
+    } catch (_) {
+      response = null; // Ollama desligado ou não instalado
+    }
+    return _parse(AiProvider.local, response);
+  }
+
+  /// Formato do Ollama (/api/chat), igual ao do Laboratório 7.
+  static Map<String, dynamic> localPayload(
+    String system,
+    List<Map<String, String>> messages,
+  ) => {
+    'model': ApiEndpoints.localModel,
+    'messages': [
+      {'role': 'system', 'content': system},
+      ...messages,
+    ],
+    'stream': false,
+  };
 
   // ---------------------------------------------------------------------------
   // Auxiliares

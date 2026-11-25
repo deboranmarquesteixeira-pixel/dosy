@@ -5,6 +5,8 @@ Projeto da disciplina **Programação para Dispositivos Móveis — UniBTA**.
 
 **Integrantes:** Debora Nogueira Marques Teixeira Aguiar · Kayky Almeida de Souza · Thainá Almeida Lopes
 
+**Entrega 2 (arquitetura híbrida Nuvem + IA local, Modo Contingência e evidências):** [ENTREGA_2.md](ENTREGA_2.md)
+
 **Entrega 1 completa (telas, arquitetura, armazenamento, diagramas UML, código e testes):** [ENTREGA_1.md](ENTREGA_1.md)
 
 **Design de armazenamento (detalhado):** [ENTREGA_ARMAZENAMENTO.md](ENTREGA_ARMAZENAMENTO.md)
@@ -14,7 +16,7 @@ Projeto da disciplina **Programação para Dispositivos Móveis — UniBTA**.
 - Cadastro de remédios com dose, horários automáticos (1x a 4x ao dia ou personalizados) e estoque
 - Doses do dia: tomada, com atraso ou não tomada — o estoque diminui sozinho
 - Calendário compacto com legenda de cores e seletor de mês/ano
-- Assistente de bulas com IA (balão flutuante), respostas curtas e diretas
+- Assistente de bulas com IA (balão flutuante), respostas curtas e diretas, com Modo Contingência (IA local via Ollama)
 - Cuidadores, troca de senha e acessibilidade: 3 tamanhos de letra e 3 temas (escuro, claro, alto contraste)
 - Layout para celular e computador
 
@@ -49,7 +51,7 @@ Na primeira vez ele pede a chave **grátis** do Groq (crie em https://console.gr
 flutter test
 ```
 
-46 testes: validações, agenda, armazenamento (camada 2), integração com as APIs com respostas simuladas (camadas 3 e 4) e todas as telas nas 9 combinações de tema e tamanho de letra.
+50 testes: validações, agenda, armazenamento (camada 2), integração com as APIs com respostas simuladas (camadas 3 e 4) e todas as telas nas 9 combinações de tema e tamanho de letra.
 
 ## Estrutura
 

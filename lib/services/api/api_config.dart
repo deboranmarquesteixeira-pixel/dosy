@@ -14,7 +14,11 @@ enum AiProvider {
   openAiCompatible('IA grátis (Groq)'),
 
   /// Google Gemini — tem plano grátis. Endpoint REST v1beta.
-  gemini('Gemini');
+  gemini('Gemini'),
+
+  /// IA local (Ollama / LM Studio) no próprio computador ou na rede local.
+  /// Usada só no Modo Contingência, quando a nuvem está fora do ar ou sem internet.
+  local('IA local (Ollama)');
 
   const AiProvider(this.label);
   final String label;
@@ -69,4 +73,16 @@ class ApiEndpoints {
 
   static String geminiGenerate(String model) =>
       '$geminiBase/models/$model:generateContent';
+
+  /// IA local (Modo Contingência). Padrão do Ollama: porta 11434.
+  /// Para outro computador da rede ou para o LM Studio, troque na hora de rodar:
+  ///   --dart-define=LOCAL_AI_URL=http://192.168.0.10:11434/api/chat
+  static const String localChat = String.fromEnvironment(
+    'LOCAL_AI_URL',
+    defaultValue: 'http://localhost:11434/api/chat',
+  );
+  static const String localModel = String.fromEnvironment(
+    'LOCAL_AI_MODEL',
+    defaultValue: 'llama3.2',
+  );
 }

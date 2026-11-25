@@ -17,7 +17,7 @@ class AiReply {
   const AiReply(this.text, this.source, {this.followUps = const []});
 }
 
-enum AiSource { app, online, offline, emergency }
+enum AiSource { app, online, local, offline, emergency }
 
 /// Assistente de bulas.
 ///
@@ -28,6 +28,10 @@ enum AiSource { app, online, offline, emergency }
 /// 3. Pergunta sobre remédio → IA online com regras de resposta curta e direta:
 ///    via ApiService (camada 3): Claude (pago, opcional), Groq/OpenAI ou Gemini (grátis).
 /// 4. Sem internet / sem chave → resumo offline das bulas mais comuns.
+///
+/// Modo Contingência (arquitetura híbrida): no passo 3, em vez da nuvem, a pergunta vai
+/// para a IA local (Ollama / LM Studio). Se ela não responder, cai no passo 4 (resposta
+/// simulada do modo offline). Emergência e dados do app continuam iguais.
 class AiService {
   AiService({http.Client? client, ApiKeys keys = ApiKeys.fromEnvironment})
     : _api = ApiService(client: client, keys: keys);
@@ -48,6 +52,7 @@ class AiService {
     required List<Medication> medications,
     required List<DoseSlot> todaySlots,
     required List<ChatMessage> recentMessages,
+    bool contingencia = false,
     DateTime? now,
   }) async {
     final when = now ?? DateTime.now();
@@ -87,6 +92,29 @@ class AiService {
     final local = _appDataAnswer(q, medications, todaySlots, when);
     if (local != null) {
       return AiReply(local, AiSource.app, followUps: followUps);
+    }
+
+    // Modo Contingência: IA local primeiro; se não houver, resposta simulada (offline).
+    if (contingencia) {
+      final localAi = await _askLocal(
+        question,
+        medications,
+        todaySlots,
+        recentMessages,
+        when,
+      );
+      if (localAi != null) {
+        return AiReply(
+          '$localAi\n\n_Modo Contingência: respondido pela IA local (${ApiEndpoints.localModel})._',
+          AiSource.local,
+          followUps: followUps,
+        );
+      }
+      return AiReply(
+        '${_offlineAnswer(q, question)}\n\n_Modo Contingência: a IA local não está ligada, resposta simulada do modo offline._',
+        AiSource.offline,
+        followUps: followUps,
+      );
     }
 
     if (isOnlineAvailable) {
@@ -356,6 +384,24 @@ DADOS DO USUÁRIO:
       default:
         return null; // sem chave, sem internet ou erro: cai no modo offline
     }
+  }
+
+  /// Modo Contingência: mesma pergunta, mesmo prompt e mesma conversa, mas para a IA local.
+  Future<String?> _askLocal(
+    String question,
+    List<Medication> meds,
+    List<DoseSlot> today,
+    List<ChatMessage> recent,
+    DateTime now,
+  ) async {
+    final result = await _api.sendLocal(
+      systemPrompt: _systemPrompt(meds, today, now),
+      conversation: [
+        ...recent,
+        ChatMessage(text: question, isUser: true, timestamp: ''),
+      ],
+    );
+    return result.ok ? _withDisclaimer(result.message!.text) : null;
   }
 
   /// O aviso "confirme com seu médico" só vai em respostas com orientação (tópicos),

@@ -31,6 +31,9 @@ class _AiBulaScreenState extends State<AiBulaScreen> {
   List<String> _followUps = [];
   bool _loading = false;
 
+  /// Modo Contingência: usa a IA local (Ollama) em vez da nuvem.
+  bool _modoContingencia = false;
+
   @override
   void initState() {
     super.initState();
@@ -115,6 +118,7 @@ class _AiBulaScreenState extends State<AiBulaScreen> {
       medications: _meds,
       todaySlots: _today,
       recentMessages: previous,
+      contingencia: _modoContingencia,
     );
 
     // Passo 6 (ApiService → ChatScreen): resposta vira ChatMessage(isUser: false)
@@ -172,7 +176,7 @@ class _AiBulaScreenState extends State<AiBulaScreen> {
           children: [
             Text('Assistente Dosy'),
             Text(
-              _ai.providerLabel,
+              _modoContingencia ? 'modo contingência' : _ai.providerLabel,
               style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
             ),
           ],
@@ -188,7 +192,33 @@ class _AiBulaScreenState extends State<AiBulaScreen> {
       ),
       body: Column(
         children: [
-          if (!_ai.isOnlineAvailable)
+          // Modo Contingência: troca a nuvem pela IA local (Ollama / LM Studio).
+          Container(
+            width: double.infinity,
+            color: AppColors.card,
+            padding: EdgeInsets.only(left: 16, right: 8),
+            child: Row(
+              children: [
+                Icon(Icons.dns_outlined, color: AppColors.primary),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    _modoContingencia
+                        ? 'Modo Contingência: IA local (sem nuvem)'
+                        : 'Modo Contingência (IA local)',
+                    style: TextStyle(fontSize: 14),
+                  ),
+                ),
+                Switch(
+                  value: _modoContingencia,
+                  onChanged: _loading
+                      ? null
+                      : (valor) => setState(() => _modoContingencia = valor),
+                ),
+              ],
+            ),
+          ),
+          if (!_ai.isOnlineAvailable && !_modoContingencia)
             Container(
               width: double.infinity,
               color: AppColors.late.withValues(alpha: 0.15),

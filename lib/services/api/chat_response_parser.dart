@@ -45,6 +45,10 @@ class ChatResponseParser {
                   .map((p) => p['text'] as String? ?? '')
                   .join('\n')
             : null;
+      case AiProvider.local:
+        // Ollama (/api/chat com stream: false): { "message": { "content": "..." } }
+        final message = json['message'];
+        text = message is Map ? message['content'] as String? : null;
       case AiProvider.claude:
         text = (json['content'] as List? ?? [])
             .whereType<Map<String, dynamic>>()
