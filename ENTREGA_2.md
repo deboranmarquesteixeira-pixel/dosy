@@ -37,7 +37,9 @@ Regras do domínio aplicadas ao assistente:
 - respostas curtas, com a primeira linha em negrito e no máximo 80 palavras;
 - toda orientação termina com "Confirme sempre com seu médico ou farmacêutico";
 - sinais de emergência ("tomei demais", "posso morrer") não vão para a IA: o app mostra na hora o SAMU (192), o Disque-Intoxicação e o CVV (188);
-- perguntas sem o nome do remédio usam o último remédio citado na conversa (contexto multi-turno).
+- perguntas sem o nome do remédio usam o último remédio citado na conversa (contexto multi-turno);
+- conversa natural: responde "oi", "obrigada" e "tchau" com simpatia, entende erros de digitação (por exemplo, "loratadinaa" vira Loratadina) e continua a conversa em perguntas curtas como "pq?";
+- assuntos fora de saúde recebem uma resposta gentil explicando que o assistente é especializado em remédios.
 
 **Identidade visual pensada para quem enxerga pouco:**
 
@@ -172,12 +174,14 @@ As imagens foram capturadas do app rodando no Chrome, com os dados de exemplo.
 
 ## 6. Testes automáticos
 
-São **50 testes** (`flutter test`), todos passando. Os 4 novos testes desta entrega cobrem o Modo Contingência:
+São **52 testes** (`flutter test`), todos passando. Os 6 novos testes desta entrega cobrem o Modo Contingência e a conversa natural:
 
 - o payload do Ollama leva o prompt de sistema e toda a conversa (multi-turno);
 - o parser lê o formato de resposta do Ollama;
 - com a contingência ligada, a pergunta vai para a IA local e **não** para a nuvem;
-- com a IA local desligada, o app cai na resposta simulada.
+- com a IA local desligada, o app cai na resposta simulada;
+- "oi", "obrigada" e "tchau" recebem resposta na hora, sem chamar a IA;
+- perguntas de verdade (mesmo começando com "oi") e nomes com erro de digitação continuam indo para a IA.
 
 `flutter analyze`: nenhum problema encontrado.
 
