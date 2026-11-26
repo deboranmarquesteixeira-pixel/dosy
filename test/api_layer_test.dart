@@ -250,6 +250,24 @@ void main() {
     });
   });
 
+  group('Conversa simples (cumprimentos)', () {
+    test('responde "oi", "obrigada" e "tchau" sem chamar a IA', () {
+      expect(AiService.smallTalkAnswer('oie'), contains('Oi!'));
+      expect(AiService.smallTalkAnswer('Bom dia, tudo bem?'), contains('Oi!'));
+      expect(AiService.smallTalkAnswer('Obrigada!'), contains('De nada'));
+      expect(AiService.smallTalkAnswer('tchau'), contains('Até logo'));
+    });
+
+    test('pergunta de verdade continua indo para a IA', () {
+      expect(
+        AiService.smallTalkAnswer('oi, para que serve a Losartana?'),
+        isNull,
+      );
+      expect(AiService.smallTalkAnswer('loratadinaa'), isNull);
+      expect(AiService.smallTalkAnswer('pq?'), isNull);
+    });
+  });
+
   group('Modo Contingência (IA local - arquitetura híbrida)', () {
     test('payload do Ollama leva o prompt de sistema e a conversa', () {
       final body = ApiService.localPayload('Regras do Dosy', [

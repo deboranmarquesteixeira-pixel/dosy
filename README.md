@@ -51,7 +51,7 @@ Na primeira vez ele pede a chave **grátis** do Groq (crie em https://console.gr
 flutter test
 ```
 
-50 testes: validações, agenda, armazenamento (camada 2), integração com as APIs com respostas simuladas (camadas 3 e 4) e todas as telas nas 9 combinações de tema e tamanho de letra.
+52 testes: validações, agenda, armazenamento (camada 2), integração com as APIs com respostas simuladas (camadas 3 e 4) e todas as telas nas 9 combinações de tema e tamanho de letra.
 
 ## Estrutura
 

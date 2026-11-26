@@ -84,7 +84,7 @@ class _AiBulaScreenState extends State<AiBulaScreen> {
   Future<void> _send(String text) async {
     final question = text.trim();
     if (question.isEmpty || _loading) return;
-    if (question.length < 3) {
+    if (question.length < 2) {
       AppSnack.error(context, 'Escreva um pouco mais sobre a sua dúvida.');
       return;
     }

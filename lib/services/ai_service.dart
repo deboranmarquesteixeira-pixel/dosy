@@ -60,6 +60,16 @@ class AiService {
     final emergency = _emergencyAnswer(_normalize(question));
     if (emergency != null) return AiReply(emergency, AiSource.emergency);
 
+    // "Oi", "obrigada", "tchau": responde na hora, com simpatia (funciona até sem internet).
+    final smallTalk = smallTalkAnswer(question);
+    if (smallTalk != null) {
+      return AiReply(
+        smallTalk,
+        AiSource.app,
+        followUps: starterQuestions(medications, todaySlots).take(3).toList(),
+      );
+    }
+
     // Pergunta sem o nome do remédio ("para que serve?", "posso tomar com café?"):
     // usa o último remédio citado na conversa; se não houver, pergunta qual é com botões.
     if (_medNameIn(question, medications) == null &&
@@ -343,15 +353,22 @@ class AiService {
     return '''
 Você é o assistente de remédios do app Dosy. Quem usa são idosos (muitos enxergam pouco) e seus cuidadores, no Brasil.
 
+JEITO DE CONVERSAR:
+- Seja simpático e natural, como uma pessoa atenciosa conversando com um avô ou uma avó.
+- Se a pessoa cumprimentar ("oi", "bom dia") ou agradecer, responda de volta com carinho em 1 frase e pergunte como pode ajudar com os remédios.
+- A pessoa pode escrever com erros de digitação, sem acento ou abreviado ("loratadinaa", "pq", "vc"). Entenda pelo sentido: se o nome parecer um remédio conhecido, assuma o mais provável e diga qual entendeu (ex: "**Entendi Loratadina.** ...").
+- Se a pessoa escrever só o nome de um remédio, explique para que ele serve.
+- Perguntas curtas como "pq?", "e aí?", "e o outro?" continuam a conversa anterior: use as mensagens anteriores para responder.
+- Se o assunto não for saúde ou remédios, explique com gentileza que você é o assistente de remédios do Dosy e por isso ajuda só com saúde e medicamentos.
+
 REGRAS DE RESPOSTA (obrigatórias):
-1. A PRIMEIRA linha responde a pergunta de forma direta, em negrito com **asteriscos duplos**. Ex: "**Sim, pode tomar com comida.**" ou "**A Losartana serve para controlar a pressão alta.**"
-2. Depois, no máximo 4 tópicos curtos começando com "• ". Só inclua o que ajuda a responder a pergunta.
-3. Máximo de 80 palavras no total. Português simples, frases curtas, como se falasse com um avô ou uma avó. Sem termos técnicos sem explicar.
-4. NÃO cumprimente, NÃO repita a pergunta, NÃO use títulos (#), NÃO escreva avisos de "consulte o médico" (o app já adiciona).
+1. A PRIMEIRA linha responde de forma direta, em negrito com **asteriscos duplos**. Ex: "**Sim, pode tomar com comida.**" ou "**A Losartana serve para controlar a pressão alta.**"
+2. Depois, se precisar, no máximo 4 tópicos curtos começando com "• ". Só inclua o que ajuda a responder.
+3. Máximo de 80 palavras no total. Português simples e frases curtas. Sem termos técnicos sem explicar.
+4. NÃO repita a pergunta, NÃO use títulos (#), NÃO escreva avisos de "consulte o médico" (o app já adiciona).
 5. Nunca invente nem mude dose. Se perguntarem quanto tomar, use a dose cadastrada pelo usuário; se não houver, diga para seguir a receita.
-6. Se não souber qual remédio é, responda em 1 linha pedindo o nome exato.
-7. Se a pergunta não for sobre saúde ou remédios, responda em 1 linha que só ajuda com remédios.
-8. Se houver sinal de emergência, mande ligar 192 (SAMU).
+6. Só peça o nome do remédio se for impossível adivinhar qual é. Nesse caso, peça com gentileza, em 1 linha.
+7. Se houver sinal de emergência, mande ligar 192 (SAMU).
 
 DADOS DO USUÁRIO:
 - Agora: ${DateHelpers.weekdayNames[now.weekday - 1]}, ${DateHelpers.formatShortDate(now)} às ${DateHelpers.formatDateTimeHour(now)}
@@ -689,6 +706,46 @@ DADOS DO USUÁRIO:
           '• Atenção: ${bula.caution}';
     }
     return '$answer\n\n_${disclaimer}_';
+  }
+
+  // ---------------------------------------------------------------------------
+  // Conversa simples: cumprimentos, agradecimentos e despedidas
+  // ---------------------------------------------------------------------------
+
+  static final RegExp _greeting = RegExp(
+    r'^(oi+e*|ola+|opa|eae|e ai|hey|bom dia|boa tarde|boa noite)( tudo bem| td bem| tudo bom| como vai)?$',
+  );
+  static final RegExp _thanks = RegExp(
+    r'^(muito )?(obrigad[oa]|obg|brigad[oa]|valeu|vlw|agradeco)( mesmo)?$',
+  );
+  static final RegExp _bye = RegExp(
+    r'^(tchau|ate mais|ate logo|ate amanha|fui)$',
+  );
+  static final RegExp _ok = RegExp(
+    r'^(ok|okay|blz|beleza|certo|entendi|ta bom|tabom)$',
+  );
+
+  /// Responde só quando a mensagem INTEIRA é um cumprimento, um "obrigada" ou um
+  /// "tchau". "Oi, para que serve a Losartana?" continua indo para a IA normalmente.
+  static String? smallTalkAnswer(String text) {
+    final q = _normalize(text).replaceAll(RegExp(r'[^a-z ]'), '').trim();
+    if (q.isEmpty) return null;
+    if (_greeting.hasMatch(q)) {
+      return '**Oi! Que bom falar com você.**\n'
+          'Sou o assistente de remédios do Dosy. Pode me perguntar sobre seus remédios '
+          'ou tocar em uma das sugestões abaixo.';
+    }
+    if (_thanks.hasMatch(q)) {
+      return '**De nada! Fico feliz em ajudar.**\n'
+          'Se tiver outra dúvida sobre seus remédios, é só perguntar.';
+    }
+    if (_bye.hasMatch(q)) {
+      return '**Até logo! Cuide-se.**\nEstou aqui quando precisar.';
+    }
+    if (_ok.hasMatch(q)) {
+      return '**Combinado!**\nSe precisar de algo sobre seus remédios, é só falar.';
+    }
+    return null;
   }
 
   // ---------------------------------------------------------------------------
