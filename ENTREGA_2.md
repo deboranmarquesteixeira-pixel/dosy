@@ -78,6 +78,8 @@ Regras do domínio aplicadas ao assistente:
 | Desligado (padrão) | Nuvem: Groq ou Gemini (e Claude, se houver chave paga), com troca automática entre eles | Resposta simulada do modo offline |
 | Ligado | IA local: `http://localhost:11434/api/chat` (Ollama, modelo `llama3.2`) | Resposta simulada do modo offline, após no máximo 20 segundos |
 
+A IA local foi testada com o Ollama instalado no notebook do grupo: o assistente respondeu pelo modelo `llama3.2`, sem internet (ver seção 4).
+
 O endereço da IA local pode apontar para outro computador da rede ou para o LM Studio, sem mudar o código:
 
 ```bash
@@ -160,6 +162,11 @@ As imagens foram capturadas do app rodando no Chrome, com os dados de exemplo.
 |---|---|
 | ![Confirmar limpeza](docs/telas/avanco2/4_confirmar.png) | ![Histórico limpo](docs/telas/avanco2/5_limpo.png) |
 | O botão de lixeira pede confirmação | Depois de "Limpar", a conversa e o histórico salvo ficam vazios |
+
+| Modo Contingência com a IA local (Ollama) |
+|---|
+| ![IA local respondendo](docs/telas/avanco2/6_ia_local.png) |
+| Com o Ollama rodando no notebook (modelo `llama3.2`), a resposta veio da IA local, sem internet e sem chave de API |
 
 ---
 
