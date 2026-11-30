@@ -76,7 +76,7 @@ Regras do domínio aplicadas ao assistente:
 | Interruptor | Para onde vai a pergunta | Se falhar |
 |---|---|---|
 | Desligado (padrão) | Nuvem: Groq ou Gemini (e Claude, se houver chave paga), com troca automática entre eles | Resposta simulada do modo offline |
-| Ligado | IA local: `http://localhost:11434/api/chat` (Ollama, modelo `llama3.2`) | Resposta simulada do modo offline, após no máximo 20 segundos |
+| Ligado | IA local: `http://localhost:11434/api/chat` (Ollama, modelo `llama3.2`) | Resposta simulada do modo offline, após no máximo 40 segundos |
 
 A IA local foi testada com o Ollama instalado no notebook do grupo: o assistente respondeu pelo modelo `llama3.2`, sem internet (ver seção 4).
 
@@ -131,7 +131,7 @@ Future<ApiResult> _sendLocal(String system, List<Map<String, String>> messages) 
           headers: {'Content-Type': 'application/json'},
           body: jsonEncode(localPayload(system, messages)),
         )
-        .timeout(localTimeout);              // 20 segundos
+        .timeout(localTimeout);              // 40 segundos
   } catch (_) {
     response = null;                         // Ollama desligado ou não instalado
   }

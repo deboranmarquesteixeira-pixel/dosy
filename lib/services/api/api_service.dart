@@ -260,7 +260,7 @@ class ApiService {
   // ---------------------------------------------------------------------------
 
   /// Tempo máximo para a IA local responder antes de cair na resposta simulada.
-  static const Duration localTimeout = Duration(seconds: 20);
+  static const Duration localTimeout = Duration(seconds: 40);
 
   /// Envia a MESMA conversa (multi-turno) para a IA local, sem chave e sem nuvem.
   /// A tela (ChatScreen) e o armazenamento (StorageService) não mudam:

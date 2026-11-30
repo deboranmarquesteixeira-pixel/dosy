@@ -84,7 +84,8 @@ A chave **não fica no código**. Ela vai num arquivo `env.json`, que está no `
 **Windows (atalho):** o `rodar.bat` faz os passos 3 e 4 sozinho. Ele pede a chave na primeira vez.
 
 ```bash
-.odar.bat
+.
+odar.bat
 ```
 
 **Qualquer sistema (Windows, Mac ou Linux):**
@@ -137,7 +138,13 @@ flutter build apk --dart-define-from-file=env.json
 
 O arquivo fica em `build/app/outputs/flutter-apk/app-release.apk`.
 
-> No celular, a IA local precisa do endereço do computador na rede (`LOCAL_AI_URL`), porque `localhost` aponta para o próprio celular.
+> No celular, a IA local precisa do endereço do computador na rede (`LOCAL_AI_URL`), porque `localhost` aponta para o próprio celular. No **emulador** do Android Studio, o computador é `10.0.2.2`:
+>
+> ```bash
+> flutter run --dart-define-from-file=env.json --dart-define=DEMO_DATA=true --dart-define=LOCAL_AI_URL=http://10.0.2.2:11434/api/chat
+> ```
+>
+> A IA local roda no processador do computador e pode levar até uns 30 segundos por resposta; o app espera até 40 segundos antes de usar a resposta simulada.
 
 ### 7. Testes e verificação do código
 
