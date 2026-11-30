@@ -47,8 +47,16 @@ class ChatResponseParser {
             : null;
       case AiProvider.local:
         // Ollama (/api/chat com stream: false): { "message": { "content": "..." } }
+        // LM Studio (/v1/chat/completions, formato OpenAI): { "choices": [ { "message": ... } ] }
         final message = json['message'];
-        text = message is Map ? message['content'] as String? : null;
+        final choices = json['choices'];
+        if (message is Map) {
+          text = message['content'] as String?;
+        } else if (choices is List && choices.isNotEmpty) {
+          text = choices.first['message']?['content'] as String?;
+        } else {
+          text = null;
+        }
       case AiProvider.claude:
         text = (json['content'] as List? ?? [])
             .whereType<Map<String, dynamic>>()

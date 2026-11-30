@@ -1,8 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Necessário para o assistente falar com as APIs de IA (nuvem e IA local) -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="dosy_flutter"
+        android:label="Dosy"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="true">
         <activity
             android:name=".MainActivity"
             android:exported="true"

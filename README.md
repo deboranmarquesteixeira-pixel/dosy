@@ -27,31 +27,136 @@ Projeto da disciplina **Programação para Dispositivos Móveis — UniBTA**.
 | 1. Interface e UI | `lib/screens/`, `lib/widgets/`, `lib/models/` |
 | 2. Persistência local | `lib/services/storage_service.dart` + `storage_engine.dart` (SharedPreferences) |
 | 3. Rede e API HTTP | `lib/services/api/` — `ApiService`, payloads e `ChatResponseParser` |
-| 4. API externa | Groq (formato OpenAI, grátis), Google Gemini (grátis) e Claude (opcional) |
+| 4. Provedores de IA | Nuvem: Groq (formato OpenAI, grátis), Google Gemini (grátis) e Claude (opcional). Local: Ollama ou LM Studio (Modo Contingência) |
 
-Detalhes e diagramas UML em [ENTREGA_ARMAZENAMENTO.md](ENTREGA_ARMAZENAMENTO.md).
+Detalhes e diagramas UML em [ENTREGA_1.md](ENTREGA_1.md), [ENTREGA_2.md](ENTREGA_2.md) e [ENTREGA_ARMAZENAMENTO.md](ENTREGA_ARMAZENAMENTO.md).
 
-## Como rodar
+## Como replicar o projeto do zero
 
-No terminal, dentro da pasta do projeto:
+### 1. Pré-requisitos
 
+| Programa | Para quê | Onde baixar |
+|---|---|---|
+| **Git** | Baixar o projeto | https://git-scm.com/downloads |
+| **Flutter 3.35 ou mais novo** (Dart 3.9+) | Compilar e rodar o app. Testado com o Flutter 3.47.7 | https://docs.flutter.dev/get-started/install |
+| **Google Chrome** | Rodar o app no computador | https://www.google.com/chrome |
+| Android Studio (opcional) | Rodar num celular Android ou emulador | https://developer.android.com/studio |
+| Ollama (opcional) | IA local do Modo Contingência | https://ollama.com/download |
+
+Para conferir se o Flutter está pronto:
+
+```bash
+flutter doctor
 ```
-.\rodar.bat
+
+No Windows, se o `flutter pub get` pedir, ative o **Modo de Desenvolvedor** em Configurações → Sistema → Para desenvolvedores.
+
+### 2. Baixar o projeto e as dependências
+
+```bash
+git clone https://github.com/deboranmarquesteixeira-pixel/dosy.git
+cd dosy
+flutter pub get
 ```
 
-Na primeira vez ele pede a chave **grátis** do Groq (crie em https://console.groq.com/keys) e salva em `env.json` — esse arquivo está no `.gitignore` e **não vai para o GitHub**. Depois abre o app no Chrome já com dados de exemplo.
+### 3. Configurar a chave da IA (grátis)
 
-- Conta de teste: `teste@dosy.com` / `teste123`
-- Sem chave: a IA funciona em modo offline (horários, estoque, emergências e bulas mais comuns)
-- Opcional: `GEMINI_API_KEY` e `ANTHROPIC_API_KEY` no `env.json` (veja `env.example.json`)
+A chave **não fica no código**. Ela vai num arquivo `env.json`, que está no `.gitignore` e nunca vai para o GitHub.
 
-## Testes
+1. Crie uma chave grátis da Groq em https://console.groq.com/keys (começa com `gsk_`).
+2. Copie o modelo do arquivo:
+   - Windows: `copy env.example.json env.json`
+   - Mac / Linux: `cp env.example.json env.json`
+3. Abra o `env.json` e cole a chave no lugar de `cole_sua_chave_aqui`:
 
+```json
+{
+  "GROQ_API_KEY": "gsk_...",
+  "GEMINI_API_KEY": "",
+  "ANTHROPIC_API_KEY": ""
+}
 ```
+
+`GEMINI_API_KEY` (grátis, em https://aistudio.google.com/apikey) e `ANTHROPIC_API_KEY` (paga) são opcionais. Sem nenhuma chave, o app funciona em **modo offline**: horários, estoque, emergências e as bulas mais comuns.
+
+### 4. Rodar no Chrome
+
+**Windows (atalho):** o `rodar.bat` faz os passos 3 e 4 sozinho. Ele pede a chave na primeira vez.
+
+```bash
+.odar.bat
+```
+
+**Qualquer sistema (Windows, Mac ou Linux):**
+
+```bash
+flutter run -d chrome --dart-define-from-file=env.json --dart-define=DEMO_DATA=true
+```
+
+- `DEMO_DATA=true` abre o app já preenchido com remédios, histórico de doses e cuidadores de exemplo.
+- Conta de teste: `teste@dosy.com` / `teste123`. Também dá para criar uma conta nova na tela de cadastro.
+
+### 5. Modo Contingência com IA local (opcional)
+
+Com o Ollama instalado, baixe o modelo uma vez:
+
+```bash
+ollama pull llama3.2
+```
+
+Deixe o Ollama aberto (ele roda em `http://localhost:11434`). No app, abra o assistente (balão do robô) e ligue o interruptor **Modo Contingência**. A resposta vem da IA local, sem internet e sem chave. Se o Ollama estiver desligado, o app usa a resposta simulada do modo offline.
+
+Para usar outro endereço ou o **LM Studio**, informe na hora de rodar:
+
+```bash
+# Ollama em outro computador da rede
+flutter run -d chrome --dart-define-from-file=env.json --dart-define=LOCAL_AI_URL=http://192.168.0.10:11434/api/chat
+
+# LM Studio (servidor local ligado, com um modelo carregado)
+flutter run -d chrome --dart-define-from-file=env.json --dart-define=LOCAL_AI_URL=http://localhost:1234/v1/chat/completions --dart-define=LOCAL_AI_MODEL=nome-do-modelo
+```
+
+Para o Ollama aceitar conexões de outro computador, rode o servidor com `OLLAMA_HOST=0.0.0.0` e libere a origem do app com `OLLAMA_ORIGINS=*`.
+
+### 6. Rodar num celular Android (opcional)
+
+1. No celular: **Configurações → Sobre o telefone**, toque 7 vezes em "Número da versão" e ative a **Depuração USB** nas Opções do desenvolvedor.
+2. Ligue o celular no computador pelo cabo e aceite a permissão na tela do celular.
+3. Confira se ele aparece e rode:
+
+```bash
+flutter devices
+flutter run --dart-define-from-file=env.json --dart-define=DEMO_DATA=true
+```
+
+Para gerar o instalador (`.apk`):
+
+```bash
+flutter build apk --dart-define-from-file=env.json
+```
+
+O arquivo fica em `build/app/outputs/flutter-apk/app-release.apk`.
+
+> No celular, a IA local precisa do endereço do computador na rede (`LOCAL_AI_URL`), porque `localhost` aponta para o próprio celular.
+
+### 7. Testes e verificação do código
+
+```bash
+flutter analyze
 flutter test
 ```
 
-52 testes: validações, agenda, armazenamento (camada 2), integração com as APIs com respostas simuladas (camadas 3 e 4) e todas as telas nas 9 combinações de tema e tamanho de letra.
+53 testes: validações, agenda, armazenamento (camada 2), integração com as APIs com respostas simuladas (camadas 3 e 4), Modo Contingência, conversa natural do assistente e todas as telas nas 9 combinações de tema e tamanho de letra.
+
+### Problemas comuns
+
+| Problema | Solução |
+|---|---|
+| `flutter` não é reconhecido | Instale o Flutter e adicione a pasta `flutter/bin` ao PATH. Feche e abra o terminal. |
+| O assistente diz "modo offline" | Falta a chave no `env.json`, ou o app foi rodado sem `--dart-define-from-file=env.json`. |
+| "O assistente atingiu o limite grátis" | O plano grátis da Groq tem limite por minuto. Espere um pouco ou adicione a `GEMINI_API_KEY`. |
+| Modo Contingência sempre com resposta simulada | O Ollama não está aberto, ou o modelo não foi baixado (`ollama pull llama3.2`). |
+| O app abre sem os dados de exemplo | Rode com `--dart-define=DEMO_DATA=true`, ou use Perfil → "Carregar dados de teste". |
 
 ## Estrutura
 
@@ -68,6 +173,6 @@ lib/
     auth_service.dart     login, cadastro e senha com hash
   screens/                telas
   widgets/                componentes reaproveitados
-docs/                     diagramas UML (SVG)
+docs/                     diagramas UML (SVG) e imagens das telas
 test/                     testes automáticos
 ```

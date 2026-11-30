@@ -289,6 +289,17 @@ void main() {
       expect(text, 'Serve para pressão alta.');
     });
 
+    test('lê também o formato do LM Studio (OpenAI)', () {
+      final text = ChatResponseParser.extractText(AiProvider.local, {
+        'choices': [
+          {
+            'message': {'role': 'assistant', 'content': 'Alivia alergias.'},
+          },
+        ],
+      });
+      expect(text, 'Alivia alergias.');
+    });
+
     test(
       'com contingência ligada, vai para a IA local e NÃO para a nuvem',
       () async {
