@@ -153,7 +153,7 @@ flutter analyze
 flutter test
 ```
 
-53 testes: validações, agenda, armazenamento (camada 2), integração com as APIs com respostas simuladas (camadas 3 e 4), Modo Contingência, conversa natural do assistente e todas as telas nas 9 combinações de tema e tamanho de letra.
+55 testes: validações, agenda, armazenamento (camada 2), integração com as APIs com respostas simuladas (camadas 3 e 4), Modo Contingência, conversa natural do assistente, correção de nomes de remédio e todas as telas nas 9 combinações de tema e tamanho de letra.
 
 ### Problemas comuns
 

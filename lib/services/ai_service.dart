@@ -115,7 +115,7 @@ class AiService {
       );
       if (localAi != null) {
         return AiReply(
-          '$localAi\n\n_Modo Contingência: respondido pela IA local (${ApiEndpoints.localModel})._',
+          '${fixMedicationNames(localAi, medications)}\n\n_Modo Contingência: respondido pela IA local (${ApiEndpoints.localModel})._',
           AiSource.local,
           followUps: followUps,
         );
@@ -136,7 +136,11 @@ class AiService {
         when,
       );
       if (online != null) {
-        return AiReply(online, AiSource.online, followUps: followUps);
+        return AiReply(
+          fixMedicationNames(online, medications),
+          AiSource.online,
+          followUps: followUps,
+        );
       }
     }
 
@@ -164,6 +168,19 @@ class AiService {
     'tomou varios',
     'tomou a caixa',
     'tomamos demais',
+    'tomei todos',
+    'tomei todas',
+    'tomou todos',
+    'tomou todas',
+    'cartela',
+    'caixa inteira',
+    'vidro inteiro',
+    'remedio a mais',
+    'dose a mais',
+    'dose dupla sem querer',
+    'passando mal',
+    'passou mal',
+    'muito mal',
     'engoliu',
     'crianca tomou',
     'desmaio',
@@ -423,6 +440,49 @@ DADOS DO USUÁRIO:
 
   /// O aviso "confirme com seu médico" só vai em respostas com orientação (tópicos),
   /// não em perguntas de volta como "qual é o remédio?".
+  /// A IA às vezes erra a grafia de um remédio que a pessoa cadastrou ("Losartina" em vez
+  /// de "Losartana"). Para um idoso isso confunde, então o app corrige: uma palavra a no
+  /// máximo 2 letras de diferença de um remédio cadastrado (e com a mesma inicial) vira o
+  /// nome certo.
+  static String fixMedicationNames(String text, List<Medication> meds) {
+    final names = meds
+        .map((m) => m.name.split(' ').first)
+        .where((n) => n.length >= 5)
+        .toSet();
+    if (names.isEmpty) return text;
+    return text.replaceAllMapped(RegExp(r'[A-Za-zÀ-ÿ]{5,}'), (match) {
+      final word = match[0]!;
+      for (final name in names) {
+        final w = word.toLowerCase();
+        final n = name.toLowerCase();
+        if (w == n || w[0] != n[0]) continue;
+        if ((w.length - n.length).abs() <= 2 && _editDistance(w, n) <= 2) {
+          return word[0] == word[0].toUpperCase()
+              ? name[0].toUpperCase() + name.substring(1)
+              : name.toLowerCase();
+        }
+      }
+      return word;
+    });
+  }
+
+  static int _editDistance(String a, String b) {
+    var prev = List<int>.generate(b.length + 1, (i) => i);
+    for (var i = 1; i <= a.length; i++) {
+      final cur = List<int>.filled(b.length + 1, 0)..[0] = i;
+      for (var j = 1; j <= b.length; j++) {
+        final cost = a[i - 1] == b[j - 1] ? 0 : 1;
+        cur[j] = [
+          prev[j] + 1,
+          cur[j - 1] + 1,
+          prev[j - 1] + cost,
+        ].reduce((x, y) => x < y ? x : y);
+      }
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+
   static String _withDisclaimer(String text) =>
       text.contains('•') ? '$text\n\n_${disclaimer}_' : text;
 

@@ -12,7 +12,7 @@
 
 **Repositório:** https://github.com/deboranmarquesteixeira-pixel/dosy
 
-**Data:** 26/11/2026
+**Data:** 26/11/2026 (versão revisada em 01/12/2026, com as correções do professor)
 
 ---
 
@@ -79,6 +79,13 @@ Regras do domínio aplicadas ao assistente:
 | Ligado | IA local: `http://localhost:11434/api/chat` (Ollama, modelo `llama3.2`) | Resposta simulada do modo offline, após no máximo 40 segundos |
 
 A IA local foi testada com o Ollama instalado no notebook do grupo: o assistente respondeu pelo modelo `llama3.2`, sem internet (ver seção 4).
+
+**Por que o tempo de espera da IA local é de 40 segundos (e não 5, como no projeto base):**
+
+- No projeto base, o modelo responde a uma pergunta curta, sem prompt de sistema. No Dosy, cada pergunta leva junto um prompt de sistema longo (regras de saúde, lista de remédios e doses do dia) e o histórico da conversa, então o modelo tem muito mais texto para ler antes de responder.
+- O `llama3.2` roda no processador (CPU) do notebook, sem placa de vídeo. Na primeira pergunta, o Ollama ainda precisa carregar o modelo na memória, o que sozinho leva cerca de 10 segundos.
+- Nos nossos testes, a resposta levou cerca de 14 segundos no notebook e passou de 20 segundos no emulador Android (que acessa o Ollama pela rede virtual `10.0.2.2`). Com 5 segundos, a IA local quase nunca chegaria a responder; com 20 segundos (valor da primeira versão), o emulador ainda caía na resposta simulada.
+- Por isso o limite ficou em 40 segundos: dá margem para carregar o modelo e responder no celular. Se passar disso, o app não trava: mostra a resposta simulada do modo offline.
 
 O endereço da IA local pode apontar para outro computador da rede ou para o LM Studio, sem mudar o código:
 
@@ -153,20 +160,28 @@ static Map<String, dynamic> localPayload(String system, List<Map<String, String>
 
 As imagens foram capturadas do app rodando no Chrome, com os dados de exemplo.
 
-| Conversa multi-turno | Após recarregar o app | Modo Contingência |
-|---|---|---|
-| ![Multi-turno](docs/telas/avanco2/1_multiturno.png) | ![Recarregado](docs/telas/avanco2/2_recarregado.png) | ![Contingência](docs/telas/avanco2/3_contingencia.png) |
-| Depois de "Para que serve Losartana?", a pergunta "E posso tomar com café?" foi respondida sobre a Losartana, sem repetir o nome | A página foi recarregada (F5) e o histórico continuou salvo | Interruptor ligado, IA local desligada: resposta simulada do modo offline |
+**Conversa com contexto e histórico salvo**
+
+| Conversa multi-turno | Após recarregar o app |
+|---|---|
+| ![Multi-turno](docs/telas/avanco2/1_multiturno.png) | ![Recarregado](docs/telas/avanco2/2_recarregado.png) |
+| Depois de "Para que serve Losartana?", a pergunta "E posso tomar com café?" foi respondida sobre a Losartana, sem repetir o nome | A página foi recarregada (F5) e o histórico continuou salvo |
+
+**Modo Contingência**
+
+| IA local desligada | IA local ligada (Ollama) |
+|---|---|
+| ![Contingência simulada](docs/telas/avanco2/3_contingencia.png) | ![IA local respondendo](docs/telas/avanco2/6_ia_local.png) |
+| Interruptor ligado, mas o Ollama fechado: o app mostra a resposta simulada do modo offline | Com o Ollama rodando no notebook (modelo `llama3.2`), a resposta veio da IA local, sem internet e sem chave de API |
+
+**Limpar o histórico**
 
 | Botão de limpar | Histórico apagado |
 |---|---|
 | ![Confirmar limpeza](docs/telas/avanco2/4_confirmar.png) | ![Histórico limpo](docs/telas/avanco2/5_limpo.png) |
 | O botão de lixeira pede confirmação | Depois de "Limpar", a conversa e o histórico salvo ficam vazios |
 
-| Modo Contingência com a IA local (Ollama) |
-|---|
-| ![IA local respondendo](docs/telas/avanco2/6_ia_local.png) |
-| Com o Ollama rodando no notebook (modelo `llama3.2`), a resposta veio da IA local, sem internet e sem chave de API |
+**Grafia dos remédios:** o modelo da nuvem às vezes escreve o nome de um remédio com erro (por exemplo, "Losartina"). Para não confundir o idoso, o app agora corrige o nome antes de mostrar a resposta, usando a grafia do remédio cadastrado. As imagens acima já mostram a versão corrigida.
 
 ---
 
@@ -181,14 +196,17 @@ As imagens foram capturadas do app rodando no Chrome, com os dados de exemplo.
 
 ## 6. Testes automáticos
 
-São **52 testes** (`flutter test`), todos passando. Os 6 novos testes desta entrega cobrem o Modo Contingência e a conversa natural:
+São **55 testes** (`flutter test`), todos passando. Os testes novos desta entrega cobrem o Modo Contingência, a conversa natural e a segurança das respostas:
 
 - o payload do Ollama leva o prompt de sistema e toda a conversa (multi-turno);
 - o parser lê o formato de resposta do Ollama;
 - com a contingência ligada, a pergunta vai para a IA local e **não** para a nuvem;
 - com a IA local desligada, o app cai na resposta simulada;
 - "oi", "obrigada" e "tchau" recebem resposta na hora, sem chamar a IA;
-- perguntas de verdade (mesmo começando com "oi") e nomes com erro de digitação continuam indo para a IA.
+- perguntas de verdade (mesmo começando com "oi") e nomes com erro de digitação continuam indo para a IA;
+- o parser também lê a resposta do LM Studio (formato OpenAI);
+- "tomei uma cartela" ou "estou passando mal" mostram na hora o SAMU (192);
+- um nome de remédio escrito errado pela IA ("Losartina") é corrigido para o nome cadastrado ("Losartana").
 
 `flutter analyze`: nenhum problema encontrado.
 

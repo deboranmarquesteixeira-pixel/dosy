@@ -212,6 +212,29 @@ void main() {
       expect(r.text, contains('192'));
     });
 
+    test('cartela inteira ou "passando mal" também é emergência', () async {
+      final r = await ask('Tomei umacartela remedio e estou passando mal');
+      expect(r.source, AiSource.emergency);
+      expect(r.text, contains('192'));
+      final r2 = await ask('posso engolir o comprimido inteiro?');
+      expect(r2.source, isNot(AiSource.emergency));
+    });
+
+    test('corrige a grafia de um remédio cadastrado que a IA errou', () {
+      expect(
+        AiService.fixMedicationNames(
+          '**A Losartina serve para a pressão.** Tome a losartina com água.',
+          meds,
+        ),
+        '**A Losartana serve para a pressão.** Tome a losartana com água.',
+      );
+      // palavras comuns parecidas não são trocadas
+      expect(
+        AiService.fixMedicationNames('Lembre de tomar.', meds),
+        'Lembre de tomar.',
+      );
+    });
+
     test('fala de morrer mostra CVV e SAMU', () async {
       final r = await ask('posso morrer');
       expect(r.source, AiSource.emergency);
