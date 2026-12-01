@@ -282,6 +282,25 @@ void main() {
       expect(msgs.length, 4); // multi-turno: o contexto vai junto
     });
 
+    test(
+      'IA local: prompt curto e opções para responder rápido sem placa de vídeo',
+      () {
+        final body = ApiService.localPayload('Regras', const []);
+        expect(body['keep_alive'], '30m');
+        expect(body['options']['num_ctx'], 2048);
+        expect(body['options']['num_predict'], 90);
+        expect(
+          AiService.trimUnfinished(
+            '**Serve para o estômago.**\n• Tome em jejum.\n• Também pode',
+          ),
+          '**Serve para o estômago.**\n• Tome em jejum.',
+        );
+        final prompt = AiService.localSystemPrompt(const [], const []);
+        expect(prompt.length, lessThan(600));
+        expect(prompt, contains('192'));
+      },
+    );
+
     test('lê o formato de resposta do Ollama', () {
       final text = ChatResponseParser.extractText(AiProvider.local, {
         'message': {'role': 'assistant', 'content': 'Serve para pressão alta.'},

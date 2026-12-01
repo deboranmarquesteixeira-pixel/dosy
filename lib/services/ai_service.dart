@@ -421,6 +421,37 @@ DADOS DO USUÁRIO:
   }
 
   /// Modo Contingência: mesma pergunta, mesmo prompt e mesma conversa, mas para a IA local.
+  /// Prompt curto para a IA local (~220 pedaços de palavra, contra ~790 do da
+  /// nuvem). No processador, ler o prompt longo levava uns 15 s; o curto, 5 s
+  /// na primeira vez e quase nada nas seguintes, porque o Ollama guarda a leitura
+  /// do começo do prompt. Por isso as regras vêm antes e os dados do dia no fim.
+  static String localSystemPrompt(List<Medication> meds, List<DoseSlot> today) {
+    final medsText = meds.isEmpty
+        ? 'nenhum'
+        : meds
+              .map((m) => '${m.name} ${m.dosage} às ${m.times.join(' e ')}')
+              .join('; ');
+    final open = today
+        .where(
+          (s) => s.state == SlotState.overdue || s.state == SlotState.upcoming,
+        )
+        .map((s) => '${s.medicationName} ${s.time}')
+        .toList();
+    return 'Você é o assistente de remédios do app Dosy, para idosos no Brasil. '
+        'Seja gentil e use português simples.\n'
+        'Regras: responda bem curto. Primeira linha direta em **negrito**; '
+        'depois no máximo 2 tópicos curtos com "• "; até 40 palavras no '
+        'total; nunca invente dose; se for '
+        'emergência, mande ligar 192.\n'
+        'Remédios: $medsText.\n'
+        'Hoje faltam: ${open.isEmpty ? 'nada' : open.join('; ')}.';
+  }
+
+  /// Carrega a IA local na memória quando a pessoa liga o Modo Contingência,
+  /// para a primeira pergunta não esperar o modelo carregar (~10 s).
+  Future<void> warmUpLocal(List<Medication> meds, List<DoseSlot> today) =>
+      _api.warmUpLocal(localSystemPrompt(meds, today));
+
   Future<String?> _askLocal(
     String question,
     List<Medication> meds,
@@ -428,18 +459,53 @@ DADOS DO USUÁRIO:
     List<ChatMessage> recent,
     DateTime now,
   ) async {
+    // Só a última troca (pergunta + resposta): cada palavra a mais leva tempo
+    // para o processador ler, e o modelo pequeno se confunde com conversa longa.
+    final lastTurn = recent.length > 2
+        ? recent.sublist(recent.length - 2)
+        : recent;
     final result = await _api.sendLocal(
-      systemPrompt: _systemPrompt(meds, today, now),
+      systemPrompt: localSystemPrompt(meds, today),
       conversation: [
-        ...recent,
+        // envia a resposta como a IA escreveu, sem as notas que o app
+        // acrescenta: assim o Ollama reaproveita o que já leu
+        for (final m in lastTurn)
+          m.isUser
+              ? m
+              : ChatMessage(
+                  text: withoutAppNotes(m.text),
+                  isUser: false,
+                  timestamp: m.timestamp,
+                ),
         ChatMessage(text: question, isUser: true, timestamp: ''),
       ],
     );
-    return result.ok ? _withDisclaimer(result.message!.text) : null;
+    if (!result.ok) return null;
+    // o app já põe o aviso "Confirme sempre...": tira se a IA repetir
+    final text = result.message!.text
+        .split('\n')
+        .where((l) => !l.toLowerCase().contains('confirme sempre'))
+        .join('\n');
+    return _withDisclaimer(trimUnfinished(text));
   }
 
-  /// O aviso "confirme com seu médico" só vai em respostas com orientação (tópicos),
-  /// não em perguntas de volta como "qual é o remédio?".
+  /// Tira as linhas em itálico que o app acrescenta às respostas
+  /// ("_Confirme sempre..._", "_Modo Contingência..._").
+  static String withoutAppNotes(String text) => text
+      .split('\n')
+      .where((l) => !l.trimLeft().startsWith('_'))
+      .join('\n')
+      .trimRight();
+
+  /// Se a IA local bater no limite de tamanho (num_predict), a última frase pode
+  /// ficar cortada no meio. Nesse caso, tira essa última linha incompleta.
+  static String trimUnfinished(String text) {
+    final t = text.trimRight();
+    if (t.isEmpty || RegExp(r'[.!?*)]$').hasMatch(t)) return t;
+    final cut = t.lastIndexOf('\n');
+    return cut > 0 ? t.substring(0, cut).trimRight() : t;
+  }
+
   /// A IA às vezes erra a grafia de um remédio que a pessoa cadastrou ("Losartina" em vez
   /// de "Losartana"). Para um idoso isso confunde, então o app corrige: uma palavra a no
   /// máximo 2 letras de diferença de um remédio cadastrado (e com a mesma inicial) vira o
@@ -483,6 +549,8 @@ DADOS DO USUÁRIO:
     return prev[b.length];
   }
 
+  /// O aviso "confirme com seu médico" só vai em respostas com orientação (tópicos),
+  /// não em perguntas de volta como "qual é o remédio?".
   static String _withDisclaimer(String text) =>
       text.contains('•') ? '$text\n\n_${disclaimer}_' : text;
 

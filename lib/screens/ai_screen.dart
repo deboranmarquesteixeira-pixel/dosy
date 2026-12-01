@@ -213,7 +213,11 @@ class _AiBulaScreenState extends State<AiBulaScreen> {
                   value: _modoContingencia,
                   onChanged: _loading
                       ? null
-                      : (valor) => setState(() => _modoContingencia = valor),
+                      : (valor) {
+                          setState(() => _modoContingencia = valor);
+                          // já carrega a IA local enquanto a pessoa digita
+                          if (valor) _ai.warmUpLocal(_meds, _today);
+                        },
                 ),
               ],
             ),

@@ -76,16 +76,33 @@ Regras do domínio aplicadas ao assistente:
 | Interruptor | Para onde vai a pergunta | Se falhar |
 |---|---|---|
 | Desligado (padrão) | Nuvem: Groq ou Gemini (e Claude, se houver chave paga), com troca automática entre eles | Resposta simulada do modo offline |
-| Ligado | IA local: `http://localhost:11434/api/chat` (Ollama, modelo `llama3.2`) | Resposta simulada do modo offline, após no máximo 40 segundos |
+| Ligado | IA local: `http://localhost:11434/api/chat` (Ollama, modelo `llama3.2`) | Resposta simulada do modo offline, após no máximo 20 segundos (contados depois de o modelo carregar) |
 
 A IA local foi testada com o Ollama instalado no notebook do grupo: o assistente respondeu pelo modelo `llama3.2`, sem internet (ver seção 4).
 
-**Por que o tempo de espera da IA local é de 40 segundos (e não 5, como no projeto base):**
+**Tempo de espera da IA local: 20 segundos (no projeto base eram 5)**
 
-- No projeto base, o modelo responde a uma pergunta curta, sem prompt de sistema. No Dosy, cada pergunta leva junto um prompt de sistema longo (regras de saúde, lista de remédios e doses do dia) e o histórico da conversa, então o modelo tem muito mais texto para ler antes de responder.
-- O `llama3.2` roda no processador (CPU) do notebook, sem placa de vídeo. Na primeira pergunta, o Ollama ainda precisa carregar o modelo na memória, o que sozinho leva cerca de 10 segundos.
-- Nos nossos testes, a resposta levou cerca de 14 segundos no notebook e passou de 20 segundos no emulador Android (que acessa o Ollama pela rede virtual `10.0.2.2`). Com 5 segundos, a IA local quase nunca chegaria a responder; com 20 segundos (valor da primeira versão), o emulador ainda caía na resposta simulada.
-- Por isso o limite ficou em 40 segundos: dá margem para carregar o modelo e responder no celular. Se passar disso, o app não trava: mostra a resposta simulada do modo offline.
+*Por que demora mais do que na nuvem.* O notebook do grupo (Intel Core Ultra 7, 16 GB de memória) não tem placa de vídeo dedicada, só a placa integrada ao processador, que o Ollama não usa. Então o modelo `llama3.2` (3 bilhões de parâmetros) roda inteiro no processador. Medimos com os tempos que o próprio Ollama informa:
+
+| Etapa | Tempo no notebook |
+|---|---|
+| Carregar o modelo na memória (só na primeira pergunta) | cerca de 7 a 10 s |
+| Ler o prompt longo, igual ao da nuvem (~790 pedaços de palavra) | cerca de 15 s |
+| Escrever a resposta | cerca de 8 pedaços de palavra por segundo |
+
+Por isso, na primeira versão, uma resposta chegava a levar de 20 a 40 segundos. A nuvem (Groq) responde em poucos segundos porque roda em servidores com placas de vídeo próprias para IA.
+
+*O que fizemos para deixar o mais rápido possível, ainda com o Ollama:*
+
+- **Prompt curto só para a IA local:** cerca de 220 pedaços de palavra, em vez de 790. As regras vêm primeiro e os dados do dia no fim, e assim o Ollama reaproveita a leitura do começo do prompt entre uma pergunta e outra.
+- **Aquecimento:** quando a pessoa liga o interruptor do Modo Contingência, o app já carrega o modelo na memória. Se a pergunta chegar antes disso, ela espera o carregamento e só então o tempo limite começa a contar.
+- **Modelo sempre carregado:** `keep_alive` de 30 minutos e um tamanho de contexto fixo (`num_ctx` 2048), para o Ollama não recarregar o modelo a cada pergunta.
+- **Respostas curtas:** até 40 palavras e no máximo 90 pedaços de palavra (`num_predict`). Se a resposta for cortada no meio, o app tira a frase incompleta.
+- **Só a última troca da conversa** vai junto da pergunta, sem as notas que o app acrescenta ("Confirme sempre…").
+
+Resultado medido no app: depois do aquecimento, as respostas da IA local levaram **de 3 a 12 segundos**. O limite passou de 40 para **20 segundos**, ou seja, o maior tempo medido mais uma margem. Se passar disso, o app não trava: mostra a resposta simulada do modo offline.
+
+*Por que não usar um modelo que responda em 3 segundos.* Existem modelos menores (com 0,5 a 1 bilhão de parâmetros) que responderiam mais rápido nesse notebook. Mas, quanto menor o modelo, mais ele inventa e erra. Mesmo o `llama3.2` às vezes confunde um remédio com outro. Num app de remédios para idosos, uma resposta rápida e errada é pior do que uma resposta alguns segundos mais lenta. Para chegar perto de 3 segundos sem perder qualidade, a IA local precisaria rodar num computador com placa de vídeo dedicada (por exemplo, NVIDIA), em que o mesmo modelo responde muitas vezes mais rápido.
 
 O endereço da IA local pode apontar para outro computador da rede ou para o LM Studio, sem mudar o código:
 
@@ -138,7 +155,7 @@ Future<ApiResult> _sendLocal(String system, List<Map<String, String>> messages) 
           headers: {'Content-Type': 'application/json'},
           body: jsonEncode(localPayload(system, messages)),
         )
-        .timeout(localTimeout);              // 40 segundos
+        .timeout(localTimeout);              // 20 segundos
   } catch (_) {
     response = null;                         // Ollama desligado ou não instalado
   }
@@ -149,6 +166,8 @@ static Map<String, dynamic> localPayload(String system, List<Map<String, String>
   'model': ApiEndpoints.localModel,          // llama3.2
   'messages': [{'role': 'system', 'content': system}, ...messages],
   'stream': false,
+  'keep_alive': '30m',                       // modelo fica carregado
+  'options': {'num_predict': 90, 'num_ctx': 2048, 'temperature': 0.3},
 };
 ```
 
@@ -196,9 +215,10 @@ As imagens foram capturadas do app rodando no Chrome, com os dados de exemplo.
 
 ## 6. Testes automáticos
 
-São **55 testes** (`flutter test`), todos passando. Os testes novos desta entrega cobrem o Modo Contingência, a conversa natural e a segurança das respostas:
+São **56 testes** (`flutter test`), todos passando. Os testes novos desta entrega cobrem o Modo Contingência, a conversa natural e a segurança das respostas:
 
-- o payload do Ollama leva o prompt de sistema e toda a conversa (multi-turno);
+- o payload do Ollama leva o prompt de sistema e a conversa (multi-turno);
+- a IA local usa o prompt curto e as opções de velocidade, e a frase cortada no fim da resposta é removida;
 - o parser lê o formato de resposta do Ollama;
 - com a contingência ligada, a pergunta vai para a IA local e **não** para a nuvem;
 - com a IA local desligada, o app cai na resposta simulada;

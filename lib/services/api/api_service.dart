@@ -260,7 +260,49 @@ class ApiService {
   // ---------------------------------------------------------------------------
 
   /// Tempo máximo para a IA local responder antes de cair na resposta simulada.
-  static const Duration localTimeout = Duration(seconds: 40);
+  /// Sem placa de vídeo, o modelo roda no processador: com o modelo já carregado
+  /// (ver [warmUpLocal]) as respostas levaram de 2 a 8,5 s no notebook; o resto
+  /// é margem para o emulador Android.
+  static const Duration localTimeout = Duration(seconds: 20);
+
+  /// Opções do Ollama para responder mais rápido no processador:
+  /// - num_predict: no máximo ~90 pedaços de palavra (a resposta já é curta);
+  /// - num_ctx: memória de conversa menor (2048) e sempre a mesma, para o Ollama
+  ///   não recarregar o modelo a cada pergunta;
+  /// - keep_alive: mantém o modelo na memória por 30 minutos.
+  static const Map<String, dynamic> localOptions = {
+    'num_predict': 90,
+    'num_ctx': 2048,
+    'temperature': 0.3,
+  };
+  static const String localKeepAlive = '30m';
+
+  /// Carrega o modelo na memória ANTES da primeira pergunta (é chamado quando a
+  /// pessoa liga o Modo Contingência). Também já deixa o prompt de sistema lido,
+  /// e o Ollama reaproveita essa leitura nas próximas perguntas.
+  Future<void> warmUpLocal(String systemPrompt) =>
+      _warming ??= _warmUp(systemPrompt).whenComplete(() => _warming = null);
+
+  /// Aquecimento em andamento. Se a pessoa perguntar antes de ele terminar, a
+  /// pergunta espera o modelo carregar e só então os 20 s começam a contar.
+  Future<void>? _warming;
+
+  Future<void> _warmUp(String systemPrompt) async {
+    try {
+      await _client
+          .post(
+            Uri.parse(ApiEndpoints.localChat),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              ...localPayload(systemPrompt, const []),
+              'options': {...localOptions, 'num_predict': 1},
+            }),
+          )
+          .timeout(const Duration(seconds: 60));
+    } catch (_) {
+      // Ollama desligado: tudo bem, a pergunta cai na resposta simulada.
+    }
+  }
 
   /// Envia a MESMA conversa (multi-turno) para a IA local, sem chave e sem nuvem.
   /// A tela (ChatScreen) e o armazenamento (StorageService) não mudam:
@@ -274,6 +316,7 @@ class ApiService {
     String system,
     List<Map<String, String>> messages,
   ) async {
+    if (_warming != null) await _warming;
     http.Response? response;
     try {
       response = await _client
@@ -300,6 +343,8 @@ class ApiService {
       ...messages,
     ],
     'stream': false,
+    'keep_alive': localKeepAlive,
+    'options': localOptions,
   };
 
   // ---------------------------------------------------------------------------

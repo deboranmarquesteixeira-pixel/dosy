@@ -144,7 +144,7 @@ O arquivo fica em `build/app/outputs/flutter-apk/app-release.apk`.
 > flutter run --dart-define-from-file=env.json --dart-define=DEMO_DATA=true --dart-define=LOCAL_AI_URL=http://10.0.2.2:11434/api/chat
 > ```
 >
-> A IA local roda no processador do computador e pode levar até uns 30 segundos por resposta; o app espera até 40 segundos antes de usar a resposta simulada.
+> A IA local roda no processador do computador (sem placa de vídeo dedicada). Ao ligar o Modo Contingência, o app já carrega o modelo; depois disso cada resposta leva de 3 a 12 segundos, e o app espera até 20 segundos antes de usar a resposta simulada.
 
 ### 7. Testes e verificação do código
 
@@ -153,7 +153,7 @@ flutter analyze
 flutter test
 ```
 
-55 testes: validações, agenda, armazenamento (camada 2), integração com as APIs com respostas simuladas (camadas 3 e 4), Modo Contingência, conversa natural do assistente, correção de nomes de remédio e todas as telas nas 9 combinações de tema e tamanho de letra.
+56 testes: validações, agenda, armazenamento (camada 2), integração com as APIs com respostas simuladas (camadas 3 e 4), Modo Contingência, conversa natural do assistente, correção de nomes de remédio e todas as telas nas 9 combinações de tema e tamanho de letra.
 
 ### Problemas comuns
 
