@@ -12,7 +12,7 @@
 
 **Repositório:** https://github.com/deboranmarquesteixeira-pixel/dosy
 
-**Data:** 26/11/2026 (versão revisada em 01/12/2026, com as correções do professor)
+**Data:** 26/11/2026 (versão revisada em 10/12/2026, com as correções do professor)
 
 ---
 
@@ -177,14 +177,14 @@ static Map<String, dynamic> localPayload(String system, List<Map<String, String>
 
 ## 4. Evidências em execução
 
-As imagens foram capturadas do app rodando no Chrome, com os dados de exemplo.
+As imagens foram capturadas do app rodando no Chrome e no emulador Android, com os dados de exemplo.
 
 **Conversa com contexto e histórico salvo**
 
 | Conversa multi-turno | Após recarregar o app |
 |---|---|
 | ![Multi-turno](docs/telas/avanco2/1_multiturno.png) | ![Recarregado](docs/telas/avanco2/2_recarregado.png) |
-| Depois de "Para que serve Losartana?", a pergunta "E posso tomar com café?" foi respondida sobre a Losartana, sem repetir o nome | A página foi recarregada (F5) e o histórico continuou salvo |
+| A conversa completa: depois de "Para que serve Losartana?", a pergunta "E posso tomar com café?" foi respondida sobre a Losartana, sem repetir o nome | A página foi recarregada (F5) e o histórico continuou salvo |
 
 **Modo Contingência**
 
