@@ -181,10 +181,10 @@ As imagens desta seção foram capturadas do app rodando no emulador Android, co
 
 **Conversa com contexto e histórico salvo**
 
-| Conversa multi-turno | Após fechar e abrir o app |
-|---|---|
-| ![Multi-turno](docs/telas/avanco2/1_multiturno.png) | ![Recarregado](docs/telas/avanco2/2_recarregado.png) |
-| A conversa completa: depois de "Para que serve Losartana?", a pergunta "E posso tomar com café?" foi respondida sobre a Losartana, sem repetir o nome | O app foi fechado e aberto de novo, e o histórico continuou salvo |
+| 1ª pergunta | 2ª pergunta, sem repetir o nome | Após fechar e abrir o app |
+|---|---|---|
+| ![Primeira pergunta](docs/telas/avanco2/1_multiturno.png) | ![Segunda pergunta](docs/telas/avanco2/1b_multiturno.png) | ![Recarregado](docs/telas/avanco2/2_recarregado.png) |
+| "Para que serve Losartana?" | "E posso tomar com café?" foi respondida sobre a Losartana, sem repetir o nome | O app foi fechado e aberto de novo, e o histórico continuou salvo |
 
 **Modo Contingência**
 
