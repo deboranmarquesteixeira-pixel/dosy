@@ -12,7 +12,7 @@
 
 **Repositório:** https://github.com/deboranmarquesteixeira-pixel/dosy
 
-**Data:** 26/11/2026 (versão revisada em 10/12/2026, com as correções do professor)
+**Data:** 26/11/2026 (versão revisada em 11/12/2026, com as correções do professor)
 
 ---
 
@@ -82,7 +82,7 @@ A IA local foi testada com o Ollama instalado no notebook do grupo: o assistente
 
 **Tempo de espera da IA local: 20 segundos (no projeto base eram 5)**
 
-*Por que demora mais do que na nuvem.* O notebook do grupo (Intel Core Ultra 7, 16 GB de memória) não tem placa de vídeo dedicada, só a placa integrada ao processador, que o Ollama não usa. Então o modelo `llama3.2` (3 bilhões de parâmetros) roda inteiro no processador. Medimos com os tempos que o próprio Ollama informa:
+*Por que demora mais do que na nuvem.* O notebook do grupo (Intel Core Ultra 7, 16 GB de memória) não tem placa de vídeo dedicada, só a placa integrada ao processador, que o Ollama não usa. Então o modelo `llama3.2` (3 bilhões de parâmetros) roda inteiro no processador. Medimos os tempos com os dados que o próprio Ollama informa:
 
 | Etapa | Tempo no notebook |
 |---|---|
@@ -92,13 +92,13 @@ A IA local foi testada com o Ollama instalado no notebook do grupo: o assistente
 
 Por isso, na primeira versão, uma resposta chegava a levar de 20 a 40 segundos. A nuvem (Groq) responde em poucos segundos porque roda em servidores com placas de vídeo próprias para IA.
 
-*O que fizemos para deixar o mais rápido possível, ainda com o Ollama:*
+*O que fizemos para deixar a IA local o mais rápida possível, ainda com o Ollama:*
 
 - **Prompt curto só para a IA local:** cerca de 220 pedaços de palavra, em vez de 790. As regras vêm primeiro e os dados do dia no fim, e assim o Ollama reaproveita a leitura do começo do prompt entre uma pergunta e outra.
 - **Aquecimento:** quando a pessoa liga o interruptor do Modo Contingência, o app já carrega o modelo na memória. Se a pergunta chegar antes disso, ela espera o carregamento e só então o tempo limite começa a contar.
 - **Modelo sempre carregado:** `keep_alive` de 30 minutos e um tamanho de contexto fixo (`num_ctx` 2048), para o Ollama não recarregar o modelo a cada pergunta.
 - **Respostas curtas:** até 40 palavras e no máximo 90 pedaços de palavra (`num_predict`). Se a resposta for cortada no meio, o app tira a frase incompleta.
-- **Só a última troca da conversa** vai junto da pergunta, sem as notas que o app acrescenta ("Confirme sempre…").
+- **Só a última troca da conversa** vai junto com a pergunta, sem as notas que o app acrescenta ("Confirme sempre…").
 
 Resultado medido no app: depois do aquecimento, as respostas da IA local levaram **de 3 a 12 segundos**. O limite passou de 40 para **20 segundos**, ou seja, o maior tempo medido mais uma margem. Se passar disso, o app não trava: mostra a resposta simulada do modo offline.
 
@@ -184,14 +184,14 @@ As imagens desta seção foram capturadas do app rodando no emulador Android, co
 | 1ª pergunta | 2ª pergunta, sem repetir o nome | Após fechar e abrir o app |
 |---|---|---|
 | ![Primeira pergunta](docs/telas/avanco2/1_multiturno.png) | ![Segunda pergunta](docs/telas/avanco2/1b_multiturno.png) | ![Recarregado](docs/telas/avanco2/2_recarregado.png) |
-| "Para que serve Losartana?" | "E posso tomar com café?" foi respondida sobre a Losartana, sem repetir o nome | O app foi fechado e aberto de novo, e o histórico continuou salvo |
+| A primeira pergunta cita o remédio: "Para que serve Losartana?" | "E posso tomar com café?" foi respondida sobre a Losartana | O app foi fechado e aberto de novo, e o histórico continuou salvo |
 
 **Modo Contingência**
 
 | IA local desligada | IA local ligada (Ollama) |
 |---|---|
 | ![Contingência simulada](docs/telas/avanco2/3_contingencia.png) | ![IA local respondendo](docs/telas/avanco2/6_ia_local.png) |
-| Interruptor ligado, mas o Ollama fechado: o app mostra a resposta simulada do modo offline | Com o Ollama rodando no notebook (modelo `llama3.2`), a resposta veio da IA local, sem internet e sem chave de API |
+| Interruptor ligado, mas o Ollama fechado: o app mostra a resposta simulada do modo offline | Com o Ollama rodando no notebook (modelo `llama3.2`), a resposta veio da IA local, sem usar a internet e sem chave de API |
 
 **Limpar o histórico**
 
