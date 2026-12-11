@@ -177,14 +177,14 @@ static Map<String, dynamic> localPayload(String system, List<Map<String, String>
 
 ## 4. Evidências em execução
 
-As imagens foram capturadas do app rodando no Chrome e no emulador Android, com os dados de exemplo.
+As imagens desta seção foram capturadas do app rodando no emulador Android, com os dados de exemplo.
 
 **Conversa com contexto e histórico salvo**
 
-| Conversa multi-turno | Após recarregar o app |
+| Conversa multi-turno | Após fechar e abrir o app |
 |---|---|
 | ![Multi-turno](docs/telas/avanco2/1_multiturno.png) | ![Recarregado](docs/telas/avanco2/2_recarregado.png) |
-| A conversa completa: depois de "Para que serve Losartana?", a pergunta "E posso tomar com café?" foi respondida sobre a Losartana, sem repetir o nome | A página foi recarregada (F5) e o histórico continuou salvo |
+| A conversa completa: depois de "Para que serve Losartana?", a pergunta "E posso tomar com café?" foi respondida sobre a Losartana, sem repetir o nome | O app foi fechado e aberto de novo, e o histórico continuou salvo |
 
 **Modo Contingência**
 
